@@ -1,8 +1,13 @@
 import React, {useRef, useState} from 'react';
-import {AlertTriangle, CheckCircle2, Eye, RefreshCw, Upload} from 'lucide-react';
+import {AlertTriangle, CheckCircle2, Eye, RefreshCw, Sparkles, Upload} from 'lucide-react';
 import {useSdms} from '../../context/SdmsContext';
 import {StoredFileMeta} from '../../types/sdms';
-import {formatBytes, readFileAsDataUrl, validateUploadFile} from '../../utils/fileValidation';
+import {
+  autoFitImageToJpegPolicy,
+  formatBytes,
+  readFileAsDataUrl,
+  validateUploadFile,
+} from '../../utils/fileValidation';
 
 interface FileUploadFieldProps {
   label: string;
@@ -12,6 +17,7 @@ interface FileUploadFieldProps {
   onPreview?: (file: StoredFileMeta) => void;
   disabled?: boolean;
   helperText?: string;
+  allowAutoFit?: boolean;
 }
 
 export function FileUploadField({
@@ -22,6 +28,7 @@ export function FileUploadField({
   onPreview,
   disabled,
   helperText,
+  allowAutoFit = true,
 }: FileUploadFieldProps) {
   const {state, currentUser} = useSdms();
   const policy = state.settings.uploadPolicy;
@@ -68,6 +75,31 @@ export function FileUploadField({
     }
   };
 
+  const handleAutoFit = async () => {
+    if (!lastRejectedFile) return;
+    setError(null);
+    setUploading(true);
+    setProgress(40);
+    try {
+      const fittedMeta = await autoFitImageToJpegPolicy(
+        lastRejectedFile,
+        policy,
+        currentUser?.uid || 'demo_user'
+      );
+      setProgress(100);
+      setLastRejectedFile(null);
+      setTimeout(() => {
+        setUploading(false);
+        setProgress(0);
+        onChange(fittedMeta);
+      }, 140);
+    } catch {
+      setUploading(false);
+      setProgress(0);
+      setError('Unable to auto-convert this image. Please select a clear JPEG photo.');
+    }
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -75,6 +107,11 @@ export function FileUploadField({
     }
     e.target.value = '';
   };
+
+  const canAutoFitRejected =
+    Boolean(lastRejectedFile) &&
+    allowAutoFit &&
+    Boolean(lastRejectedFile?.type.startsWith('image/'));
 
   return (
     <div className="space-y-1.5">
@@ -90,7 +127,13 @@ export function FileUploadField({
         <input
           ref={inputRef}
           type="file"
-          accept={policy.enforceJpegOnly ? '.jpg,.jpeg,image/jpeg' : '*/*'}
+          accept={
+            policy.enforceJpegOnly
+              ? allowAutoFit
+                ? '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp'
+                : '.jpg,.jpeg,image/jpeg'
+              : '*/*'
+          }
           className="hidden"
           disabled={disabled || uploading}
           onChange={handleFileChange}
@@ -149,21 +192,33 @@ export function FileUploadField({
       </div>
 
       {error && (
-        <div className="flex items-start justify-between gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
-          <div className="flex items-start gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+          <div className="flex items-start gap-2 min-w-0 flex-1">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>{error}</span>
           </div>
-          {lastRejectedFile && (
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-1 font-semibold underline shrink-0"
-            >
-              <RefreshCw className="h-3 w-3" />
-              Retry
-            </button>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {canAutoFitRejected && (
+              <button
+                type="button"
+                onClick={() => void handleAutoFit()}
+                className="inline-flex items-center gap-1 rounded-md bg-[#4361ee] px-2.5 py-1 font-semibold text-white hover:bg-[#3651d4]"
+              >
+                <Sparkles className="h-3 w-3" />
+                Auto-Fit to JPEG ({policy.minKb}–{policy.maxKb} KB)
+              </button>
+            )}
+            {lastRejectedFile && (
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="inline-flex items-center gap-1 font-semibold underline shrink-0"
+              >
+                <RefreshCw className="h-3 w-3" />
+                Retry
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>

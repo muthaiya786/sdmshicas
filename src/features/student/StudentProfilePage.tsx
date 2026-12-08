@@ -1,8 +1,9 @@
-import React, {useMemo, useState} from 'react';
-import {AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Save, User} from 'lucide-react';
+import React, {useEffect, useMemo, useState} from 'react';
+import {AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Save} from 'lucide-react';
 import {DocumentPreviewModal} from '../../components/ui/DocumentPreviewModal';
 import {FileUploadField} from '../../components/ui/FileUploadField';
 import {SubmissionStatusBadge} from '../../components/ui/StatusBadge';
+import {StudentAvatar} from '../../components/ui/StudentAvatar';
 import {useSdms} from '../../context/SdmsContext';
 import {ProfileFieldConfiguration, StoredFileMeta} from '../../types/sdms';
 import {calculateProfileCompletion, maskAadhaar} from '../../utils/fileValidation';
@@ -26,6 +27,14 @@ export function StudentProfilePage() {
     file?: StoredFileMeta;
     history?: typeof state.studentDocuments[number]['history'];
   } | null>(null);
+
+  useEffect(() => {
+    setForm((prev) =>
+      prev.id !== currentStudent.id
+        ? currentStudent
+        : {...prev, profilePhoto: currentStudent.profilePhoto}
+    );
+  }, [currentStudent.id, currentStudent.profilePhoto, currentStudent]);
 
   const dept = state.departments.find((d) => d.id === currentStudent.departmentId);
   const prog = state.programmes.find((p) => p.id === currentStudent.programmeId);
@@ -73,7 +82,8 @@ export function StudentProfilePage() {
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    const res = updateStudentProfile(currentStudent.id, form);
+    const {profilePhoto: _photo, ...profilePatch} = form;
+    const res = updateStudentProfile(currentStudent.id, profilePatch);
     setSaveFeedback({ok: res.ok, text: res.message});
   };
 
@@ -186,18 +196,21 @@ export function StudentProfilePage() {
       <section className="rounded-xl border border-[#e0e6ed] bg-white p-5 sm:p-6 dark:border-[#1b2e4b] dark:bg-[#0e1726]">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
           <div className="flex items-center gap-4 lg:col-span-7">
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e0e6ed] bg-slate-100 dark:border-[#1b2e4b] dark:bg-[#060818]">
-              {currentStudent.profilePhoto ? (
-                <img
-                  src={currentStudent.profilePhoto.dataUrl}
-                  alt={currentStudent.name}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <User className="h-9 w-9 text-slate-400" />
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (currentStudent.profilePhoto) {
+                  setPreviewDoc({
+                    title: `${currentStudent.name} — Profile Photograph`,
+                    file: currentStudent.profilePhoto,
+                  });
+                }
+              }}
+              className="group relative shrink-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4361ee]"
+              title={currentStudent.profilePhoto ? 'Click to view full photograph' : undefined}
+            >
+              <StudentAvatar student={currentStudent} size="xl" />
+            </button>
             <div className="space-y-1 min-w-0">
               <h1 className="text-xl font-bold text-[#0e1726] dark:text-white">
                 {currentStudent.name}
@@ -236,11 +249,14 @@ export function StudentProfilePage() {
             <FileUploadField
               label="Student Photograph"
               value={currentStudent.profilePhoto}
+              helperText="Upload your individual profile photo (PNG/WebP/JPEG auto-fits to JPEG 50–100 KB)."
               onChange={(file) => {
                 const res = uploadStudentPhoto(currentStudent.id, file);
                 setSaveFeedback({ok: res.ok, text: res.message});
               }}
-              onPreview={(file) => setPreviewDoc({title: 'Student Photograph', file})}
+              onPreview={(file) =>
+                setPreviewDoc({title: `${currentStudent.name} — Photograph`, file})
+              }
             />
           </div>
         </div>

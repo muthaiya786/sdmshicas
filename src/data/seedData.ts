@@ -31,6 +31,67 @@ function makeDemoDocPreview(title: string, subtitle: string, accent: string): St
   };
 }
 
+interface AvatarPalette {
+  bg: string;
+  bgSoft: string;
+  shirt: string;
+  skin: string;
+  hair: string;
+}
+
+export function makeDefaultStudentAvatar(
+  name: string,
+  registerNumber: string,
+  gender: string,
+  palette: AvatarPalette,
+  studentId: string
+): StoredFileMeta {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const initials =
+    parts.length > 1
+      ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+      : name.slice(0, 2).toUpperCase();
+  const isFemale = gender.toLowerCase() === 'female';
+  const backHair = isFemale
+    ? `<path d="M58 92 C58 46 142 46 142 92 L148 144 C132 150 68 150 52 144 Z" fill="${palette.hair}"/>`
+    : '';
+  const topHair = isFemale
+    ? `<path d="M62 84 C62 48 138 48 138 84 C126 66 74 66 62 84 Z" fill="${palette.hair}"/>`
+    : `<path d="M62 86 C60 46 140 46 138 86 C128 68 112 63 100 63 C86 63 72 68 62 86 Z" fill="${palette.hair}"/>`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 200 200">
+    <defs>
+      <linearGradient id="bg_${registerNumber}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${palette.bg}"/>
+        <stop offset="100%" stop-color="${palette.bgSoft}"/>
+      </linearGradient>
+    </defs>
+    <rect width="200" height="200" fill="url(#bg_${registerNumber})"/>
+    <circle cx="170" cy="30" r="36" fill="#ffffff" fill-opacity="0.12"/>
+    <circle cx="24" cy="170" r="42" fill="#ffffff" fill-opacity="0.08"/>
+    ${backHair}
+    <path d="M40 200 C40 156 68 142 100 142 C132 142 160 156 160 200 Z" fill="${palette.shirt}"/>
+    <rect x="86" y="122" width="28" height="28" rx="12" fill="${palette.skin}"/>
+    <ellipse cx="100" cy="92" rx="34" ry="38" fill="${palette.skin}"/>
+    ${topHair}
+    <circle cx="88" cy="94" r="3.2" fill="#1e293b"/>
+    <circle cx="112" cy="94" r="3.2" fill="#1e293b"/>
+    <path d="M90 109 Q100 117 110 109" fill="none" stroke="#9a3412" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="14" y="12" width="34" height="20" rx="6" fill="#0f172a" fill-opacity="0.35"/>
+    <text x="31" y="26" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="11" font-weight="700">${initials}</text>
+  </svg>`;
+
+  return {
+    id: `avatar_default_${studentId}`,
+    fileName: `${registerNumber.toLowerCase()}_photo.jpg`,
+    mimeType: 'image/jpeg',
+    sizeBytes: 68420,
+    dataUrl: `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`,
+    uploadedAt: '2026-11-15T09:00:00.000Z',
+    uploadedBy: studentId,
+  };
+}
+
 export const BASELINE_MODULES: ModuleConfiguration[] = [
   {
     id: 'mod_profile',
@@ -362,6 +423,13 @@ export function createInitialSeedState(): SdmsState {
         classId: 'cls_3bsc_it_a',
         academicYearId: 'ay_2026_27',
         accountStatus: 'active',
+        profilePhoto: makeDefaultStudentAvatar(
+          'Arjun Karthik',
+          '23UGCS001',
+          'Male',
+          {bg: '#4361ee', bgSoft: '#2d47c4', shirt: '#1e293b', skin: '#f1c27d', hair: '#1e1b4b'},
+          'stu_ug_001'
+        ),
         name: 'Arjun Karthik',
         dateOfBirth: '2006-04-14',
         dateOfAdmission: '2024-06-18',
@@ -407,6 +475,13 @@ export function createInitialSeedState(): SdmsState {
         classId: 'cls_2msc_cs_a',
         academicYearId: 'ay_2026_27',
         accountStatus: 'active',
+        profilePhoto: makeDefaultStudentAvatar(
+          'Priya Dharshini S',
+          '24PGCS001',
+          'Female',
+          {bg: '#0d9488', bgSoft: '#0f766e', shirt: '#7c3aed', skin: '#f5cfa0', hair: '#1f2937'},
+          'stu_pg_001'
+        ),
         name: 'Priya Dharshini S',
         dateOfBirth: '2003-09-22',
         dateOfAdmission: '2025-07-02',
@@ -452,6 +527,13 @@ export function createInitialSeedState(): SdmsState {
         classId: 'cls_3bsc_ec_a',
         academicYearId: 'ay_2026_27',
         accountStatus: 'active',
+        profilePhoto: makeDefaultStudentAvatar(
+          'Naveen Kumar S',
+          '23UGEC002',
+          'Male',
+          {bg: '#d97706', bgSoft: '#b45309', shirt: '#0f172a', skin: '#e8b482', hair: '#171717'},
+          'stu_ug_002'
+        ),
         name: 'Naveen Kumar S',
         dateOfBirth: '2006-01-19',
         dateOfAdmission: '2024-06-20',
@@ -497,6 +579,13 @@ export function createInitialSeedState(): SdmsState {
         classId: 'cls_3bcom_a',
         academicYearId: 'ay_2026_27',
         accountStatus: 'inactive',
+        profilePhoto: makeDefaultStudentAvatar(
+          'Divya Bharathi R',
+          '23UGBM003',
+          'Female',
+          {bg: '#7c3aed', bgSoft: '#5b21b6', shirt: '#0f766e', skin: '#f3caa0', hair: '#18181b'},
+          'stu_ug_003'
+        ),
         name: 'Divya Bharathi R',
         dateOfBirth: '2005-11-05',
         dateOfAdmission: '2024-06-22',

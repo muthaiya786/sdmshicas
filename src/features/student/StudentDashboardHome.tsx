@@ -5,6 +5,7 @@ import {
   BellRing,
   BookOpen,
   CalendarCheck,
+  Camera,
   ClipboardCheck,
   CreditCard,
   FileBadge2,
@@ -12,6 +13,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import {AttendanceStatusBadge, SubmissionStatusBadge} from '../../components/ui/StatusBadge';
+import {StudentAvatar} from '../../components/ui/StudentAvatar';
 import {useSdms} from '../../context/SdmsContext';
 import {SubmissionStatus} from '../../types/sdms';
 import {calculateProfileCompletion, formatDateDisplay} from '../../utils/fileValidation';
@@ -131,21 +133,34 @@ export function StudentDashboardHome({onNavigate}: StudentDashboardHomeProps) {
       {/* Welcome Panel */}
       <section className="rounded-xl border border-[#e0e6ed] bg-white p-5 sm:p-6 dark:border-[#1b2e4b] dark:bg-[#0e1726]">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#4361ee]">
-              Student Dashboard
-            </p>
-            <h1 className="text-xl font-bold text-[#0e1726] sm:text-2xl dark:text-white">
-              Welcome, {currentStudent.name}
-            </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Register Number:{' '}
-              <span className="font-mono font-semibold text-[#0e1726] dark:text-white">
-                {currentStudent.registerNumber}
-              </span>{' '}
-              · {dept?.name} · {prog?.courseName} ({currentStudent.programmeType} ·{' '}
-              {prog?.semesterCount} Semesters) · {cls?.className} {cls?.section}
-            </p>
+          <div className="flex items-center gap-4 min-w-0">
+            <StudentAvatar student={currentStudent} size="xl" />
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#4361ee]">
+                  Student Dashboard
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('profile')}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#e0e6ed] bg-[#f8fafc] px-2 py-0.5 text-[11px] font-medium text-[#0e1726] hover:border-[#4361ee] hover:text-[#4361ee] dark:border-[#1b2e4b] dark:bg-[#060818] dark:text-[#e0e6ed]"
+                >
+                  <Camera className="h-3 w-3" />
+                  Update Photo
+                </button>
+              </div>
+              <h1 className="text-xl font-bold text-[#0e1726] sm:text-2xl dark:text-white">
+                Welcome, {currentStudent.name}
+              </h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                Register Number:{' '}
+                <span className="font-mono font-semibold text-[#0e1726] dark:text-white">
+                  {currentStudent.registerNumber}
+                </span>{' '}
+                · {dept?.name} · {prog?.courseName} ({currentStudent.programmeType} ·{' '}
+                {prog?.semesterCount} Semesters) · {cls?.className} {cls?.section}
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3 sm:gap-4">

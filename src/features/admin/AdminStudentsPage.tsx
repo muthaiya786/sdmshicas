@@ -11,10 +11,13 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import {DocumentPreviewModal} from '../../components/ui/DocumentPreviewModal';
+import {FileUploadField} from '../../components/ui/FileUploadField';
 import {Pagination} from '../../components/ui/Pagination';
 import {AccountStatusBadge} from '../../components/ui/StatusBadge';
+import {StudentAvatar} from '../../components/ui/StudentAvatar';
 import {useSdms} from '../../context/SdmsContext';
-import {StudentRecord} from '../../types/sdms';
+import {StoredFileMeta, StudentRecord} from '../../types/sdms';
 import {calculateProfileCompletion, maskAadhaar} from '../../utils/fileValidation';
 
 interface AdminStudentsPageProps {
@@ -46,6 +49,7 @@ export function AdminStudentsPage({initialSearch = ''}: AdminStudentsPageProps) 
   const [resetTarget, setResetTarget] = useState<StudentRecord | null>(null);
   const [newPasswordInput, setNewPasswordInput] = useState('Student@123');
   const [deleteTarget, setDeleteTarget] = useState<StudentRecord | null>(null);
+  const [previewPhoto, setPreviewPhoto] = useState<{title: string; file?: StoredFileMeta} | null>(null);
 
   const emptyForm = (): Omit<StudentRecord, 'id' | 'uid' | 'createdAt' | 'updatedAt' | 'updatedBy'> => {
     const defaultProg = state.programmes[0];
@@ -60,6 +64,7 @@ export function AdminStudentsPage({initialSearch = ''}: AdminStudentsPageProps) 
       classId: defaultCls?.id || '',
       academicYearId: state.academicYears.find((a) => a.isActive)?.id || state.academicYears[0]?.id || '',
       accountStatus: 'active',
+      profilePhoto: undefined,
       name: '',
       dateOfBirth: '',
       dateOfAdmission: new Date().toISOString().slice(0, 10),
@@ -353,7 +358,10 @@ export function AdminStudentsPage({initialSearch = ''}: AdminStudentsPageProps) 
                 paginated.map(({stu, deptName, courseName, className, ayName, completion}) => (
                   <tr key={stu.id} className="hover:bg-slate-50 dark:hover:bg-[#1b2e4b]/30">
                     <td className="px-4 py-3 font-semibold text-[#0e1726] dark:text-white whitespace-nowrap">
-                      {stu.name}
+                      <div className="flex items-center gap-2.5">
+                        <StudentAvatar student={stu} size="sm" />
+                        <span>{stu.name}</span>
+                      </div>
                     </td>
                     <td className="px-4 py-3 font-mono tabular-nums font-medium">
                       {stu.registerNumber}
@@ -468,6 +476,33 @@ export function AdminStudentsPage({initialSearch = ''}: AdminStudentsPageProps) 
             </div>
 
             <form onSubmit={handleSaveStudent} className="flex-1 overflow-y-auto p-5 space-y-6">
+              <div className="rounded-xl border border-[#e0e6ed] bg-[#f8fafc] p-4 dark:border-[#1b2e4b] dark:bg-[#060818]">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <StudentAvatar
+                    student={{
+                      name: form.name || 'New Student',
+                      registerNumber: form.registerNumber || 'REG',
+                      profilePhoto: form.profilePhoto,
+                    }}
+                    size="lg"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <FileUploadField
+                      label="Student Profile Photograph"
+                      value={form.profilePhoto}
+                      helperText="Upload individual student passport photo (PNG/WebP/JPEG auto-fits to JPEG 50–100 KB)."
+                      onChange={(file) => setForm((prev) => ({...prev, profilePhoto: file}))}
+                      onPreview={(file) =>
+                        setPreviewPhoto({
+                          title: `${form.name || 'Student'} Photograph`,
+                          file,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <h4 className="mb-3 text-xs font-bold uppercase tracking-wide text-[#4361ee]">
                   Academic & Account Identity
@@ -696,11 +731,14 @@ export function AdminStudentsPage({initialSearch = ''}: AdminStudentsPageProps) 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[#e0e6ed] bg-white shadow-xl dark:border-[#1b2e4b] dark:bg-[#0e1726]">
             <div className="flex items-center justify-between border-b border-[#e0e6ed] px-5 py-3.5 dark:border-[#1b2e4b]">
-              <div>
-                <h3 className="text-base font-bold">{selectedStudent.name}</h3>
-                <p className="font-mono text-xs text-slate-500">
-                  {selectedStudent.registerNumber} · UMIS: {selectedStudent.umisNumber || '—'}
-                </p>
+              <div className="flex items-center gap-3 min-w-0">
+                <StudentAvatar student={selectedStudent} size="md" />
+                <div className="min-w-0">
+                  <h3 className="truncate text-base font-bold">{selectedStudent.name}</h3>
+                  <p className="font-mono text-xs text-slate-500">
+                    {selectedStudent.registerNumber} · UMIS: {selectedStudent.umisNumber || '—'}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -818,6 +856,13 @@ export function AdminStudentsPage({initialSearch = ''}: AdminStudentsPageProps) 
           </div>
         </div>
       )}
+
+      <DocumentPreviewModal
+        open={Boolean(previewPhoto)}
+        title={previewPhoto?.title || ''}
+        file={previewPhoto?.file}
+        onClose={() => setPreviewPhoto(null)}
+      />
     </div>
   );
 }

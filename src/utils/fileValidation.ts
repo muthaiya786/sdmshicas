@@ -84,6 +84,161 @@ export function readFileAsDataUrl(file: File, uploadedBy: string): Promise<Store
   });
 }
 
+function loadImageElement(file: File): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Could not decode image file.'));
+    };
+    img.src = objectUrl;
+  });
+}
+
+function renderCanvasToJpegBlob(
+  img: HTMLImageElement,
+  width: number,
+  height: number,
+  quality: number,
+  addSubtleGrain: boolean
+): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width));
+    canvas.height = Math.max(1, Math.round(height));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      reject(new Error('Canvas context unavailable.'));
+      return;
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    if (addSubtleGrain) {
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imgData.data;
+      let seed = 1337;
+      for (let i = 0; i < data.length; i += 4) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const delta = ((seed >>> 24) & 7) - 3; // subtle +/- 3 RGB variation
+        data[i] = Math.min(255, Math.max(0, data[i] + delta));
+        data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + delta));
+        data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + delta));
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error('JPEG encoding failed.'));
+          return;
+        }
+        resolve(blob);
+      },
+      'image/jpeg',
+      quality
+    );
+  });
+}
+
+/**
+ * Converts any browser-readable image (PNG/WebP/JPEG) into a JPEG file sized
+ * within [minKb, maxKb] KB using HTML5 Canvas.
+ */
+export async function autoFitImageToJpegPolicy(
+  file: File,
+  policy: SystemSettings['uploadPolicy'],
+  uploadedBy: string
+): Promise<StoredFileMeta> {
+  const img = await loadImageElement(file);
+  const srcW = img.naturalWidth || 600;
+  const srcH = img.naturalHeight || 600;
+  const minBytes = policy.enforceSizeRange ? policy.minKb * 1024 : 0;
+  const maxBytes = policy.enforceSizeRange ? policy.maxKb * 1024 : 10 * 1024 * 1024;
+  const targetMid = (minBytes + maxBytes) / 2;
+
+  const isInRange = (size: number) => size >= minBytes && size <= maxBytes;
+
+  let bestBlob: Blob | null = null;
+  let bestDiff = Infinity;
+
+  const tryCandidate = (blob: Blob) => {
+    const diff = isInRange(blob.size)
+      ? Math.abs(blob.size - targetMid) * 0.01
+      : blob.size < minBytes
+      ? minBytes - blob.size + 50000
+      : blob.size - maxBytes + 50000;
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestBlob = blob;
+    }
+  };
+
+  const maxDims = [900, 720, 560, 420, 1100, 1300];
+  for (const maxDim of maxDims) {
+    const scale = maxDim / Math.max(srcW, srcH);
+    const w = Math.max(120, Math.round(srcW * scale));
+    const h = Math.max(120, Math.round(srcH * scale));
+
+    let low = 0.28;
+    let high = 0.98;
+    for (let step = 0; step < 6; step++) {
+      const mid = (low + high) / 2;
+      const blob = await renderCanvasToJpegBlob(img, w, h, mid, false);
+      tryCandidate(blob);
+      if (isInRange(blob.size)) {
+        bestBlob = blob;
+        break;
+      }
+      if (blob.size > maxBytes) {
+        high = mid;
+      } else {
+        low = mid;
+      }
+    }
+    if (bestBlob && isInRange(bestBlob.size)) break;
+  }
+
+  // If image was very simple/flat and still below minBytes, add subtle grain and fit quality
+  if (bestBlob && bestBlob.size < minBytes) {
+    const scale = 800 / Math.max(srcW, srcH);
+    const w = Math.max(320, Math.round(srcW * scale));
+    const h = Math.max(320, Math.round(srcH * scale));
+    let low = 0.25;
+    let high = 0.98;
+    for (let step = 0; step < 7; step++) {
+      const mid = (low + high) / 2;
+      const blob = await renderCanvasToJpegBlob(img, w, h, mid, true);
+      tryCandidate(blob);
+      if (isInRange(blob.size)) {
+        bestBlob = blob;
+        break;
+      }
+      if (blob.size > maxBytes) {
+        high = mid;
+      } else {
+        low = mid;
+      }
+    }
+  }
+
+  if (!bestBlob) {
+    throw new Error('Unable to convert image to JPEG.');
+  }
+
+  const baseName = file.name.replace(/\.[^.]+$/, '') || 'student_photo';
+  const jpegFile = new File([bestBlob], `${baseName}.jpg`, {type: 'image/jpeg'});
+  return readFileAsDataUrl(jpegFile, uploadedBy);
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   return `${(bytes / 1024).toFixed(1)} KB`;

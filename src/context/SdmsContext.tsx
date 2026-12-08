@@ -214,6 +214,12 @@ function loadInitialState(): SdmsState {
             ...parsed.departments,
           ];
         }
+        const seedStudents = createInitialSeedState().students;
+        parsed.students = parsed.students.map((stu) => {
+          if (stu.profilePhoto) return stu;
+          const seedMatch = seedStudents.find((s) => s.id === stu.id);
+          return seedMatch?.profilePhoto ? {...stu, profilePhoto: seedMatch.profilePhoto} : stu;
+        });
         return parsed;
       }
     }

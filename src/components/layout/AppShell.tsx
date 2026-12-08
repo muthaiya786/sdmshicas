@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import {CollegeLogo} from '../ui/CollegeLogo';
+import {StudentAvatar} from '../ui/StudentAvatar';
 import {useSdms} from '../../context/SdmsContext';
 import {AdminNavKey, StudentNavKey} from '../../types/sdms';
 import {formatDateDisplay} from '../../utils/fileValidation';
@@ -412,9 +413,13 @@ export function AppShell({
                 }}
                 className="flex items-center gap-2 rounded-lg border border-[#e0e6ed] px-2.5 py-1.5 text-left hover:bg-slate-50 dark:border-[#1b2e4b] dark:hover:bg-[#1b2e4b]"
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#4361ee]/15 text-xs font-bold text-[#4361ee]">
-                  {currentUser?.displayName?.slice(0, 2).toUpperCase() || 'US'}
-                </div>
+                {!isAdmin && currentStudent ? (
+                  <StudentAvatar student={currentStudent} size="sm" />
+                ) : (
+                  <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#4361ee]/15 text-xs font-bold text-[#4361ee]">
+                    {currentUser?.displayName?.slice(0, 2).toUpperCase() || 'US'}
+                  </div>
+                )}
                 <div className="hidden sm:block max-w-[140px]">
                   <div className="truncate text-xs font-semibold text-[#0e1726] dark:text-white">
                     {currentUser?.displayName}
