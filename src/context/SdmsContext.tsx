@@ -198,6 +198,22 @@ function loadInitialState(): SdmsState {
     if (raw) {
       const parsed = JSON.parse(raw) as SdmsState;
       if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.students)) {
+        if (
+          !parsed.settings?.institutionName ||
+          parsed.settings.institutionName.includes('[College Name')
+        ) {
+          parsed.settings = {
+            ...parsed.settings,
+            institutionName: 'Hindustan Arts and Science College',
+            institutionNotice: 'Department of Information Technology · SDMS Semi-ERP',
+          };
+        }
+        if (!parsed.departments.some((d) => d.id === 'dept_it' || d.code === 'IT')) {
+          parsed.departments = [
+            {id: 'dept_it', name: 'Information Technology', code: 'IT', isActive: true},
+            ...parsed.departments,
+          ];
+        }
         return parsed;
       }
     }

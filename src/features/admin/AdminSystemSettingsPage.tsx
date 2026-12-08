@@ -25,7 +25,7 @@ export function AdminSystemSettingsPage() {
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     const res = updateSettings({
-      institutionName: institutionName.trim() || '[College Name — Demo Configuration]',
+      institutionName: institutionName.trim() || 'Hindustan Arts and Science College',
       uploadPolicy: {enforceJpegOnly, enforceSizeRange, minKb, maxKb},
       attendancePolicy: {openingDate, closingDate, countOdAsPresent, calculationMode},
     });

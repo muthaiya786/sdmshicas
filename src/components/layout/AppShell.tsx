@@ -12,7 +12,6 @@ import {
   CreditCard,
   FileBadge2,
   FileCheck2,
-  GraduationCap,
   Home,
   KeyRound,
   LayoutDashboard,
@@ -28,6 +27,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import {CollegeLogo} from '../ui/CollegeLogo';
 import {useSdms} from '../../context/SdmsContext';
 import {AdminNavKey, StudentNavKey} from '../../types/sdms';
 import {formatDateDisplay} from '../../utils/fileValidation';
@@ -219,17 +219,15 @@ export function AppShell({
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-[#e0e6ed] px-5 dark:border-[#1b2e4b]">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4361ee] text-white">
-              <GraduationCap className="h-4 w-4" />
-            </div>
+        <div className="flex h-16 items-center justify-between border-b border-[#e0e6ed] px-4 dark:border-[#1b2e4b]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <CollegeLogo size="sm" />
             <div className="min-w-0">
-              <div className="truncate text-sm font-bold tracking-tight text-[#0e1726] dark:text-white">
-                SDMS Semi-ERP
+              <div className="truncate text-xs font-bold tracking-tight text-[#0e1726] dark:text-white">
+                {state.settings.institutionName}
               </div>
               <div className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {isAdmin ? 'Admin Control Panel' : 'Student Portal'}
+                Dept. of IT · {isAdmin ? 'Admin' : 'Student Portal'}
               </div>
             </div>
           </div>
@@ -274,8 +272,8 @@ export function AppShell({
         </nav>
 
         <div className="border-t border-[#e0e6ed] p-3.5 text-xs text-slate-500 dark:border-[#1b2e4b] dark:text-slate-400">
-          <div className="truncate font-medium text-[#0e1726] dark:text-slate-200">
-            {state.settings.institutionName}
+          <div className="truncate font-semibold text-[#0e1726] dark:text-slate-200">
+            Dept. of Information Technology
           </div>
           <div className="mt-0.5 truncate text-[11px]">
             {isAdmin

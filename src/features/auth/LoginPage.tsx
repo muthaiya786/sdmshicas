@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {AlertCircle, ArrowRight, Eye, EyeOff, GraduationCap, KeyRound, Lock, ShieldCheck, User} from 'lucide-react';
+import {AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, Lock, ShieldCheck, User} from 'lucide-react';
+import {CollegeLogo} from '../../components/ui/CollegeLogo';
 import {useSdms} from '../../context/SdmsContext';
 import {UserRole} from '../../types/sdms';
 
@@ -47,15 +48,13 @@ export function LoginPage() {
       <header className="border-b border-[#e0e6ed] bg-white px-6 py-3.5 dark:border-[#1b2e4b] dark:bg-[#0e1726]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#4361ee] text-white">
-              <GraduationCap className="h-5 w-5" />
-            </div>
+            <CollegeLogo size="md" />
             <div>
               <div className="text-base font-bold tracking-tight text-[#0e1726] dark:text-white">
-                SDMS Portal
-              </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
                 {state.settings.institutionName}
+              </div>
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Department of Information Technology · SDMS Portal
               </div>
             </div>
           </div>
@@ -75,17 +74,22 @@ export function LoginPage() {
           {/* Left panel: Demo overview & quick credentials */}
           <div className="flex flex-col justify-between rounded-xl border border-[#e0e6ed] bg-white p-6 sm:p-8 lg:col-span-6 dark:border-[#1b2e4b] dark:bg-[#0e1726]">
             <div className="space-y-5">
-              <div className="space-y-2">
-                <p className="text-xs font-semibold tracking-wide text-[#4361ee] uppercase">
-                  Student Database Management System
-                </p>
-                <h1 className="text-2xl font-bold tracking-tight text-[#0e1726] sm:text-3xl dark:text-white">
-                  College Semi-ERP Demo Workspace
-                </h1>
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <CollegeLogo size="lg" />
+                  <div>
+                    <p className="text-xs font-semibold tracking-wide text-[#4361ee] uppercase">
+                      Department of Information Technology
+                    </p>
+                    <h1 className="text-xl font-bold tracking-tight text-[#0e1726] sm:text-2xl dark:text-white">
+                      {state.settings.institutionName}
+                    </h1>
+                  </div>
+                </div>
                 <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  Local demo authentication is active with pre-configured Admin and Student accounts so
-                  you can test every student input field, document verification workflow, attendance,
-                  fee receipts, marks statements, and dynamic setup before connecting cloud auth.
+                  Student Database Management System (Semi-ERP) developed for the Department of
+                  Information Technology. Local demo accounts are ready below so you can test every
+                  student form, verification workflow, attendance, fee receipts, and marks statements.
                 </p>
               </div>
 

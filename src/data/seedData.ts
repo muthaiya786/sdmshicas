@@ -208,12 +208,33 @@ export function createInitialSeedState(): SdmsState {
     ],
 
     departments: [
-      {id: 'dept_cs', name: 'Computer Science (Demo)', code: 'CS', isActive: true},
-      {id: 'dept_com', name: 'Commerce & Management (Demo)', code: 'COM', isActive: true},
-      {id: 'dept_ec', name: 'Electronics & Communication (Demo)', code: 'EC', isActive: true},
+      {id: 'dept_it', name: 'Information Technology', code: 'IT', isActive: true},
+      {id: 'dept_cs', name: 'Computer Science', code: 'CS', isActive: true},
+      {id: 'dept_com', name: 'Commerce & Management', code: 'COM', isActive: true},
+      {id: 'dept_ec', name: 'Electronics & Communication', code: 'EC', isActive: true},
     ],
 
     programmes: [
+      {
+        id: 'prog_bsc_it',
+        departmentId: 'dept_it',
+        courseName: 'B.Sc. Information Technology',
+        degree: 'B.Sc.',
+        branch: 'Information Technology',
+        programmeType: 'UG',
+        semesterCount: 6,
+        isActive: true,
+      },
+      {
+        id: 'prog_msc_it',
+        departmentId: 'dept_it',
+        courseName: 'M.Sc. Information Technology',
+        degree: 'M.Sc.',
+        branch: 'Information Technology',
+        programmeType: 'PG',
+        semesterCount: 4,
+        isActive: true,
+      },
       {
         id: 'prog_bsc_cs',
         departmentId: 'dept_cs',
@@ -257,6 +278,8 @@ export function createInitialSeedState(): SdmsState {
     ],
 
     batches: [
+      {id: 'batch_2024_it_ug', batchName: '2024–2027 Batch (IT UG)', programmeId: 'prog_bsc_it', expectedCompletionYear: '2027', isActive: true},
+      {id: 'batch_2025_it_pg', batchName: '2025–2027 Batch (IT PG)', programmeId: 'prog_msc_it', expectedCompletionYear: '2027', isActive: true},
       {id: 'batch_2024_ug', batchName: '2024–2027 Batch', programmeId: 'prog_bsc_cs', expectedCompletionYear: '2027', isActive: true},
       {id: 'batch_2025_pg', batchName: '2025–2027 Batch', programmeId: 'prog_msc_cs', expectedCompletionYear: '2027', isActive: true},
       {id: 'batch_2024_com', batchName: '2024–2027 Batch (Commerce)', programmeId: 'prog_bcom', expectedCompletionYear: '2027', isActive: true},
@@ -264,6 +287,26 @@ export function createInitialSeedState(): SdmsState {
     ],
 
     classes: [
+      {
+        id: 'cls_3bsc_it_a',
+        academicYearId: 'ay_2026_27',
+        departmentId: 'dept_it',
+        programmeId: 'prog_bsc_it',
+        batchId: 'batch_2024_it_ug',
+        className: 'III B.Sc. IT',
+        section: 'A',
+        isActive: true,
+      },
+      {
+        id: 'cls_2msc_it_a',
+        academicYearId: 'ay_2026_27',
+        departmentId: 'dept_it',
+        programmeId: 'prog_msc_it',
+        batchId: 'batch_2025_it_pg',
+        className: 'II M.Sc. IT',
+        section: 'A',
+        isActive: true,
+      },
       {
         id: 'cls_3bsc_cs_a',
         academicYearId: 'ay_2026_27',
@@ -312,11 +355,11 @@ export function createInitialSeedState(): SdmsState {
         uid: 'usr_stu_001',
         registerNumber: '23UGCS001',
         umisNumber: 'UMIS-DEMO-2023001',
-        departmentId: 'dept_cs',
-        programmeId: 'prog_bsc_cs',
+        departmentId: 'dept_it',
+        programmeId: 'prog_bsc_it',
         programmeType: 'UG',
-        batchId: 'batch_2024_ug',
-        classId: 'cls_3bsc_cs_a',
+        batchId: 'batch_2024_it_ug',
+        classId: 'cls_3bsc_it_a',
         academicYearId: 'ay_2026_27',
         accountStatus: 'active',
         name: 'Arjun Karthik',
@@ -946,8 +989,8 @@ export function createInitialSeedState(): SdmsState {
     ],
 
     settings: {
-      institutionName: '[College Name — Demo Configuration]',
-      institutionNotice: 'Demo Mode Active · Local Browser Persistence · No Google/Firebase Connected Yet',
+      institutionName: 'Hindustan Arts and Science College',
+      institutionNotice: 'Department of Information Technology · SDMS Semi-ERP',
       uploadPolicy: {
         enforceJpegOnly: true,
         enforceSizeRange: true,
